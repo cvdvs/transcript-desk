@@ -109,7 +109,7 @@ def show(n, books, with_transcript=True):
     if n.get("status") != "ready":
         out.append(f"status: {n.get('status')} {n.get('error') or ''}".rstrip())
     if n.get("intent") or n.get("myNotes"):
-        out += ["", "## My notes (Claudia's own)"]
+        out += ["", "## My notes (the user's own)"]
         if n.get("intent"):
             out.append(f"How I'll use it: {n['intent']}")
         if n.get("myNotes"):
