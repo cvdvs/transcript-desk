@@ -116,16 +116,10 @@ export default function NotePage() {
     setTimeout(() => setToast(null), 1800);
   }
 
-  // paths on this Mac to the note's .md (transcript, summary, your notes)
-  // and its screenshots — paste into Claude so it can open them. Copied
-  // straight from state: a clipboard write after a fetch gets blocked.
-  function copyPaths() {
-    const p = paths;
-    if (!p?.md && !p?.shots?.length) return showToast("no files yet");
-    const lines = [`"${note.title || "Untitled"}" — Transcript Desk note`];
-    if (p.md) lines.push(`Note (transcript, summary, my notes): ${p.md}`);
-    if (p.shots.length) lines.push("Screenshots:", ...p.shots);
-    copy(lines.join("\n"), p.shots.length ? `paths copied (${p.shots.length} screenshots)` : "path copied");
+  // a td:ID reference: paste it into Claude Code and the transcript-desk
+  // skill opens the whole note (transcript, summary, your notes, screenshots)
+  function copyForClaude() {
+    copy(`td:${note.id} — "${note.title || "Untitled"}" (Transcript Desk)`, "copied for claude");
   }
 
   // navigator.clipboard only exists on https/localhost — over plain http from
@@ -491,8 +485,8 @@ export default function NotePage() {
                 summary
               </button>
             )}
-            <button className="btn" onClick={copyPaths} title="File paths of the note and its screenshots, to paste into Claude">
-              paths for claude
+            <button className="btn" onClick={copyForClaude} title="Copies this note's td: id. Paste it into Claude Code to open everything in it">
+              for claude
             </button>
             <button
               className="btn"

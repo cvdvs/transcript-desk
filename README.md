@@ -62,6 +62,21 @@ archive that outlives the app.
   away from home too, without exposing anything to the internet.
 - Light and dark theme (follows the system, manual override, `?theme=` URLs)
 
+## Hand notes to Claude Code
+
+Every note has an id like `td:mwj073d4-u68j74`. "for claude" on a note (or "copy for
+claude" in the library, which copies every note the filters show) puts those ids on the
+clipboard. `Scripts/td.py` turns them back into everything in the note:
+
+```bash
+python3 Scripts/td.py show td:mwj073d4-u68j74   # transcript, summary, your notes, screenshot paths
+python3 Scripts/td.py list --todo --shots
+python3 Scripts/td.py search "pricing"
+```
+
+Point a Claude Code skill (or your CLAUDE.md) at that script and you can paste ids
+straight into a session. It's read-only.
+
 ## Requirements
 
 - A Mac with **Apple Silicon** (transcription uses mlx-whisper)

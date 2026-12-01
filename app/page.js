@@ -316,6 +316,36 @@ export default function Home() {
   if (filt.research) active.push(["with research pack", () => setFilt({ ...filt, research: false })]);
   if (filt.sort !== "new") active.push([filt.sort === "old" ? "oldest first" : "title a–z", () => setFilt({ ...filt, sort: "new" })]);
   const filterCount = active.length;
+  // td: ids of everything shown, for pasting into Claude Code
+  const [copiedN, setCopiedN] = useState(null);
+  async function copyForClaude() {
+    const lines = [
+      `Transcript Desk notes (${filtered.length}):`,
+      ...filtered.map((n) => `td:${n.id} — ${n.title || "Untitled"}`),
+    ];
+    const text = lines.join("\n");
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch {
+        /* nothing more to try */
+      }
+    }
+    setCopiedN(ok ? filtered.length : -1);
+    setTimeout(() => setCopiedN(null), 1800);
+  }
+
   const clearAll = () => {
     setFilt({ done: null, shots: false, mine: false, research: false, platform: null, sort: "new" });
     setFolder(null);
@@ -387,6 +417,14 @@ export default function Home() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            <button
+              className="filter-btn"
+              onClick={copyForClaude}
+              disabled={!filtered.length}
+              title="Copies the td: ids of the notes shown. Filter first to pick a few, then paste into Claude Code"
+            >
+              {copiedN === null ? "copy for claude" : copiedN < 0 ? "copy failed" : `copied ${copiedN}`}
+            </button>
             <button
               className={`filter-btn ${filterOpen || filterCount ? "on" : ""}`}
               onClick={() => setFilterOpen(!filterOpen)}
