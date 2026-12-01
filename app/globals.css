@@ -1499,3 +1499,66 @@ a.seg-time:hover {
 .settings-link .gear {
   display: none;
 }
+
+/* library: tick cards to copy for Claude (square, so it never reads as the done dot) */
+.thumb-wrap {
+  position: relative;
+}
+.select-box {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s;
+  z-index: 2;
+}
+.note-card:hover .select-box,
+.note-card.selecting .select-box,
+.select-box:focus-visible {
+  opacity: 1;
+}
+.note-card.is-selected .select-box {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.note-card.is-selected .thumb,
+.note-card.is-selected .thumb-ascii {
+  border-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+@media (hover: none) {
+  .select-box {
+    opacity: 1;
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.filter-btn {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .lib-tools {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lib-tools .search-input {
+    flex: 1 1 100%;
+    width: auto;
+    text-align: left;
+  }
+}

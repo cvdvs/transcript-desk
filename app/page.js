@@ -318,10 +318,22 @@ export default function Home() {
   const filterCount = active.length;
   // td: ids of everything shown, for pasting into Claude Code
   const [copiedN, setCopiedN] = useState(null);
+  const [selected, setSelected] = useState(() => new Set()); // ids ticked for Claude
+  const picked = selected.size ? all.filter((n) => selected.has(n.id)) : filtered;
+  function toggleSelect(e, id) {
+    e.preventDefault();
+    e.stopPropagation();
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
   async function copyForClaude() {
     const lines = [
-      `Transcript Desk notes (${filtered.length}):`,
-      ...filtered.map((n) => `td:${n.id} — ${n.title || "Untitled"}`),
+      `Transcript Desk notes (${picked.length}):`,
+      ...picked.map((n) => `td:${n.id} — ${n.title || "Untitled"}`),
     ];
     const text = lines.join("\n");
     let ok = false;
@@ -342,7 +354,7 @@ export default function Home() {
         /* nothing more to try */
       }
     }
-    setCopiedN(ok ? filtered.length : -1);
+    setCopiedN(ok ? picked.length : -1);
     setTimeout(() => setCopiedN(null), 1800);
   }
 
@@ -420,11 +432,22 @@ export default function Home() {
             <button
               className="filter-btn"
               onClick={copyForClaude}
-              disabled={!filtered.length}
-              title="Copies the td: ids of the notes shown. Filter first to pick a few, then paste into Claude Code"
+              disabled={!picked.length}
+              title="Copies td: ids for Claude Code: the ticked notes, or every note shown if none are ticked"
             >
-              {copiedN === null ? "copy for claude" : copiedN < 0 ? "copy failed" : `copied ${copiedN}`}
+              {copiedN === null
+                ? selected.size
+                  ? `copy ${selected.size} for claude`
+                  : "copy for claude"
+                : copiedN < 0
+                  ? "copy failed"
+                  : `copied ${copiedN}`}
             </button>
+            {selected.size > 0 && (
+              <button className="filter-btn" onClick={() => setSelected(new Set())} title="Untick all">
+                clear ×
+              </button>
+            )}
             <button
               className={`filter-btn ${filterOpen || filterCount ? "on" : ""}`}
               onClick={() => setFilterOpen(!filterOpen)}
@@ -508,8 +531,22 @@ export default function Home() {
 
         <div className="grid">
           {filtered.map((n) => (
-            <a key={n.id} className="note-card" href={`/notes/${n.id}`}>
-              <Thumb src={n.thumbnail} seed={n.title || n.id} />
+            <a
+              key={n.id}
+              className={`note-card ${selected.has(n.id) ? "is-selected" : ""} ${selected.size ? "selecting" : ""}`}
+              href={`/notes/${n.id}`}
+            >
+              <div className="thumb-wrap">
+                <Thumb src={n.thumbnail} seed={n.title || n.id} />
+                <button
+                  className="select-box"
+                  onClick={(e) => toggleSelect(e, n.id)}
+                  title={selected.has(n.id) ? "Untick" : "Tick to copy for Claude"}
+                  aria-pressed={selected.has(n.id)}
+                >
+                  {selected.has(n.id) ? "✓" : ""}
+                </button>
+              </div>
               <button
                 className={`done-dot ${n.done ? "is-done" : ""}`}
                 onClick={(e) => toggleDone(e, n)}
