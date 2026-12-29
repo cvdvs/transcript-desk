@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { marked } from "marked";
 import { toBlocks, formatTimestamp } from "../../../lib/subtitles";
+import { toHtml } from "../../../lib/markdown";
 import { clipboardResearchPrompt, transcriptToText } from "../../../lib/prompts";
 import Thumb from "../../../components/Thumb";
 import Collapsible from "../../../components/Collapsible";
@@ -154,7 +154,10 @@ export default function NotePage() {
     setResearchBusy(true);
     setActionError(null);
     try {
-      const res = await fetch(`/api/notes/${id}/research`, { method: "POST" });
+      const res = await fetch(`/api/notes/${id}/research`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Research pack failed.");
       setNote(data.note);
@@ -171,7 +174,10 @@ export default function NotePage() {
     setTranslateBusy(true);
     setActionError(null);
     try {
-      const res = await fetch(`/api/notes/${id}/translate`, { method: "POST" });
+      const res = await fetch(`/api/notes/${id}/translate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Translation failed.");
       setNote(data.note);
@@ -188,7 +194,10 @@ export default function NotePage() {
     setBooksBusy(true);
     setActionError(null);
     try {
-      const res = await fetch(`/api/notes/${id}/books`, { method: "POST" });
+      const res = await fetch(`/api/notes/${id}/books`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Book extraction failed.");
       if (data.added === 0 && data.merged === 0) {
@@ -584,7 +593,7 @@ export default function NotePage() {
                 </button>
               </div>
               <Collapsible maxHeight={340}>
-                <div className="panel-body md" dangerouslySetInnerHTML={{ __html: marked.parse(note.summary.text) }} />
+                <div className="panel-body md" dangerouslySetInnerHTML={{ __html: toHtml(note.summary.text) }} />
               </Collapsible>
             </div>
           )}
@@ -600,7 +609,7 @@ export default function NotePage() {
               </button>
             </div>
             <Collapsible maxHeight={560}>
-              <div className="panel-body md" dangerouslySetInnerHTML={{ __html: marked.parse(note.body) }} />
+              <div className="panel-body md" dangerouslySetInnerHTML={{ __html: toHtml(note.body) }} />
             </Collapsible>
           </div>
         )}
@@ -646,7 +655,7 @@ export default function NotePage() {
                   copy
                 </button>
               </div>
-              <div className="panel-body md" dangerouslySetInnerHTML={{ __html: marked.parse(note.research.text) }} />
+              <div className="panel-body md" dangerouslySetInnerHTML={{ __html: toHtml(note.research.text) }} />
             </div>
           )}
 

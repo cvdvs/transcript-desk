@@ -85,7 +85,7 @@ straight into a session. It's read-only.
   on first use)
 - Node.js 20+
 - Optional, for the AI features: the [Claude Code
-  CLI](https://claude.com/claude-code), logged in (`claude` → `/login`).
+  CLI](https://claude.com/claude-code) (2.1.248 or newer), logged in (`claude` → `/login`).
   Without it, transcription, library, search, and exports all work — the AI
   buttons will tell you what's missing.
 - Optional: Apple's Command Line Tools (`xcode-select --install`) build the
@@ -116,6 +116,9 @@ revives it if needed, so it always opens to a working screen.
 On your phone (with Tailscale on): `https://<your-mac>.<tailnet>.ts.net:3999` → share →
 **Add to Home Screen**. The service only listens on this Mac; Tailscale carries it
 to your own devices (`tailscale serve --bg --https=3999 http://127.0.0.1:3999`).
+The app only answers to names it knows, so add yours: put
+`TD_HOSTS=<your-mac>.<tailnet>.ts.net` in a file called `.env.local` in this folder,
+then restart the service (`launchctl kickstart -k gui/$(id -u)/com.transcript-desk`).
 
 ## What it costs to run
 
@@ -156,7 +159,10 @@ Markdown mirror — ownership-checked, never deletes). Dev server:
 `npm run dev` on port 4999 (never fights the service on 3999). After code
 changes: `npm run build`, then reload the LaunchAgent. The transcription
 queue, heartbeats (`data/.hb/`), and the whisper lock (`data/.whisper.lock`)
-are cross-process safety — don't remove them.
+are cross-process safety — don't remove them. `lib/gate.js` decides which
+requests get in, `middleware.js` applies it and sets the page's script policy.
+Text from the internet is hostile until proven otherwise: show it through
+`lib/markdown.js`, hand it to Claude through `captured()` in `lib/prompts.js`.
 
 ---
 

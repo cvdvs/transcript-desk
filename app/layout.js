@@ -1,4 +1,5 @@
 import "./globals.css";
+import { headers } from "next/headers";
 import Link from "next/link";
 import Logo from "../components/Logo";
 import ThemeToggle from "../components/ThemeToggle";
@@ -20,12 +21,15 @@ export const viewport = {
   colorScheme: "light dark",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const nonce = (await headers()).get("x-nonce"); // from middleware.js: scripts without it don't run
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
         {/* apply the saved theme override before anything paints */}
         <script
+          nonce={nonce}
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: `try{var q=new URLSearchParams(location.search).get("theme");var t=q||localStorage.getItem("td-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`,
           }}

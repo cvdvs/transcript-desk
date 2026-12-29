@@ -4,6 +4,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { MEDIA_DIR, getNote, patchNote } from "../../../../../lib/store";
 import { syncMd } from "../../../../../lib/pipeline";
+import { refuse } from "../../../../../lib/gate";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ const MAX_BYTES = 30 * 1024 * 1024;
 // Upload one or more screenshots to a note. Each is converted to a jpg
 // (macOS `sips` reads HEIC from the iPhone too) and capped at 1800px.
 export async function POST(request, { params }) {
+  const refused = refuse(request, "multipart/form-data"); // not covered by middleware.js
+  if (refused) return refused;
   const { id } = await params;
   if (!getNote(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const form = await request.formData().catch(() => null);

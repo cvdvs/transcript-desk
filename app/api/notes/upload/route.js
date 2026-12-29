@@ -5,6 +5,7 @@ import { Readable } from "node:stream";
 import { pipeline as streamPipeline } from "node:stream/promises";
 import { MEDIA_DIR, saveNote, newId } from "../../../../lib/store";
 import { processFileNote, processImageNote } from "../../../../lib/pipeline";
+import { refuse } from "../../../../lib/gate";
 
 const IMAGE_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp", ".heic", ".tiff", ".gif", ".bmp"]);
 
@@ -13,6 +14,8 @@ export const dynamic = "force-dynamic";
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024; // 2 GB
 
 export async function POST(request) {
+  const refused = refuse(request, "multipart/form-data"); // not covered by middleware.js
+  if (refused) return refused;
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   if (!file || typeof file === "string") {

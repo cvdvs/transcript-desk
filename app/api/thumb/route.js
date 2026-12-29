@@ -1,24 +1,21 @@
 import { NextResponse } from "next/server";
+import { fetchImage } from "../../../lib/remote-image";
 
 export const dynamic = "force-dynamic";
 
 // Same-origin image proxy so the ASCII renderer can read thumbnail pixels
-// (remote CDNs block canvas access via CORS).
+// (remote CDNs block canvas access via CORS). It hands on pictures and nothing
+// else: a web page that came through here would count as one of our own.
 export async function GET(request) {
   const url = new URL(request.url).searchParams.get("url");
   if (!url || !/^https?:\/\//i.test(url)) {
     return NextResponse.json({ error: "bad url" }, { status: 400 });
   }
   try {
-    const res = await fetch(url, {
-      headers: { "user-agent": "Mozilla/5.0 (Macintosh) TranscriptDesk/1.0" },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) return NextResponse.json({ error: "fetch failed" }, { status: 502 });
-    const buf = await res.arrayBuffer();
-    return new Response(buf, {
+    const { type, data } = await fetchImage(url);
+    return new Response(data, {
       headers: {
-        "content-type": res.headers.get("content-type") || "image/jpeg",
+        "content-type": type, // next.config.mjs adds nosniff and a policy that lets nothing run
         "cache-control": "public, max-age=604800",
       },
     });
